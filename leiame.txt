@@ -1,0 +1,37 @@
+npx expo start --clear
+
+1.1 Instalar dependências base
+
+Checklist local:
+
+Node.js LTS
+
+npm ou yarn
+
+Git
+
+VS Code + extensões:
+
+ESLint
+
+Prettier
+
+React Native Tools
+
+TypeScript Hero (opcional)
+
+Supabase (opcional)
+
+
+
+		<Button
+          title="Continuar com Google"
+          onPress={() => signInWithGoogle()}
+          variant="outline"
+        />
+
+        <Button
+          title="Continuar com Apple"
+          onPress={() => signInWithApple()}
+          variant="black"
+        />
