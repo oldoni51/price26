@@ -46,6 +46,7 @@ export default function NewQuoteScreen({ navigation }: any) {
   }
 
   async function handleSubmit() {
+    console.log('BOTÃO CLICADO');
     if (!title || !segmentId || !region) {
       Alert.alert('Atenção', 'Preencha os campos obrigatórios');
       return;

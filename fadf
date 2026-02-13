@@ -1,0 +1,26 @@
+[1mdiff --git a/screens/quotes/NewQuoteScreen.tsx b/screens/quotes/NewQuoteScreen.tsx[m
+[1mindex 27de143..a341a6d 100644[m
+[1m--- a/screens/quotes/NewQuoteScreen.tsx[m
+[1m+++ b/screens/quotes/NewQuoteScreen.tsx[m
+[36m@@ -46,6 +46,7 @@[m [mexport default function NewQuoteScreen({ navigation }: any) {[m
+   }[m
+ [m
+   async function handleSubmit() {[m
+[32m+[m[32m    console.log('BOTÃO CLICADO');[m[41m[m
+     if (!title || !segmentId || !region) {[m
+       Alert.alert('Atenção', 'Preencha os campos obrigatórios');[m
+       return;[m
+[1mdiff --git a/services/quotes.service.ts b/services/quotes.service.ts[m
+[1mindex 06f65fa..92a4307 100644[m
+[1m--- a/services/quotes.service.ts[m
+[1m+++ b/services/quotes.service.ts[m
+[36m@@ -7,6 +7,9 @@[m [mexport async function fetchSegments() {[m
+     .select('id, name')[m
+     .order('name');[m
+ [m
+[32m+[m[32m  console.log('SEGMENTS → data:', data);[m[41m[m
+[32m+[m[32m  console.log('SEGMENTS → error:', error);[m[41m[m
+[32m+[m[41m  [m
+   if (error) throw error;[m
+   return data;[m
+ }[m

@@ -7,6 +7,9 @@ export async function fetchSegments() {
     .select('id, name')
     .order('name');
 
+  console.log('SEGMENTS → data:', data);
+  console.log('SEGMENTS → error:', error);
+  
   if (error) throw error;
   return data;
 }
