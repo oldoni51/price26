@@ -28,3 +28,22 @@ export async function createQuote(payload: NewQuotePayload) {
 
   if (error) throw error;
 }
+
+export async function getMyQuotes(userId: string) {
+  console.log('SERVICE → getMyQuotes userId:', userId)
+  
+  const { data, error } = await supabase
+    .from('quote_requests')
+    .select('*')
+    .eq('buyer_id', userId)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    console.error('ERRO getMyQuotes:', error)
+    return []
+  }
+
+  console.log('SERVICE → data:', data)
+  return data ?? []
+}
+

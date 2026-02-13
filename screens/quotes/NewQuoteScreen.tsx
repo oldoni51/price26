@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Picker } from '@react-native-picker/picker';
+import * as DocumentPicker from 'expo-document-picker';
+import { supabase } from '../../services/supabase';
 import {
   View,
   Text,
@@ -17,6 +20,7 @@ export default function NewQuoteScreen({ navigation }: any) {
   const [description, setDescription] = useState('');
   const [region, setRegion] = useState('');
   const [loading, setLoading] = useState(false);
+  const [file, setFile] = useState<any>(null);
 
   useEffect(() => {
     loadSegments();
@@ -31,6 +35,16 @@ export default function NewQuoteScreen({ navigation }: any) {
     }
   }
 
+  async function handlePickFile() {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: '*/*',
+  });
+
+  if (result.canceled) return;
+
+  setFile(result.assets[0]);
+  }
+
   async function handleSubmit() {
     if (!title || !segmentId || !region) {
       Alert.alert('Atenção', 'Preencha os campos obrigatórios');
@@ -40,11 +54,30 @@ export default function NewQuoteScreen({ navigation }: any) {
     try {
       setLoading(true);
 
+      let fileUrl = null;
+
+  if (file) {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+
+    const response = await fetch(file.uri);
+    const blob = await response.blob();
+
+    const { error: uploadError } = await supabase.storage
+      .from('quotes')
+      .upload(fileName, blob);
+
+    if (uploadError) throw uploadError;
+
+    fileUrl = fileName;
+    }
+
       await createQuote({
         title,
         description,
         segment_id: segmentId,
         region,
+        attachment_url: fileUrl,
       });
 
       Alert.alert('Sucesso', 'Cotação criada com sucesso');
@@ -71,26 +104,21 @@ export default function NewQuoteScreen({ navigation }: any) {
       />
 
       <Text>Segmento *</Text>
+      <View style={{ borderWidth: 1, marginBottom: 12 }}>
+      <Picker
+        selectedValue={segmentId}
+        onValueChange={(itemValue) => setSegmentId(itemValue)}
+      >
+      <Picker.Item label="Selecione um segmento" value="" />
       {segments.map((segment) => (
-        <TouchableOpacity
-          key={segment.id}
-          onPress={() => setSegmentId(segment.id)}
-          style={{
-            padding: 10,
-            marginVertical: 4,
-            backgroundColor:
-              segmentId === segment.id ? '#4f46e5' : '#e5e7eb',
-          }}
-        >
-          <Text
-            style={{
-              color: segmentId === segment.id ? '#fff' : '#000',
-            }}
-          >
-            {segment.name}
-          </Text>
-        </TouchableOpacity>
+      <Picker.Item
+        key={segment.id}
+        label={segment.name}
+        value={segment.id}
+      />
       ))}
+      </Picker>
+      </View>
 
       <Text style={{ marginTop: 12 }}>Região *</Text>
       <TextInput
@@ -113,6 +141,18 @@ export default function NewQuoteScreen({ navigation }: any) {
           marginBottom: 16,
         }}
       />
+
+      <TouchableOpacity
+        onPress={handlePickFile}
+        style={{
+        borderWidth: 1,
+        padding: 10,
+        marginBottom: 12,
+        borderRadius: 6,
+        }}
+      >
+      <Text>{file ? file.name : 'Anexar arquivo'}</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={handleSubmit}

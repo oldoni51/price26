@@ -8,4 +8,5 @@ export type NewQuotePayload = {
   description?: string;
   segment_id: string;
   region: string;
+  attachment_url?: string | null;
 };

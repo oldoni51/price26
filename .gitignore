@@ -1,4 +1,32 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+ios/Pods/
+ios/DerivedData/
+build/
+dist/
+coverage/
+.expo/
+.expo-shared/
+.gradle/
+.DS_Store
+.env
+*.keystore
+.idea/
+.vscode/
+*.iml
+npm-debug.log
+yarn-error.log
+pnpm-lock.yaml
+/.pnp/
+/.pnp.js
+.env.local
+.env.development
+.env.production
+android/gradle.properties
+android/gradle-wrapper.jar# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # dependencies
 node_modules/

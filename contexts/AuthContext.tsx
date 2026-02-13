@@ -28,32 +28,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) {
-        setUser(data.session.user)
-        loadProfile(data.session.user.id)
-      }
-      setLoading(false)
-    })
+  let mounted = true
 
+  async function init() {
     const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      async (_event, session: Session | null) => {
-        if (session?.user) {
-          setUser(session.user)
-          await loadProfile(session.user.id)
-        } else {
-          setUser(null)
-          setProfile(null)
-        }
-      }
-    )
+      data: { session },
+    } = await supabase.auth.getSession()
 
-    return () => {
-      subscription.unsubscribe()
+    if (!mounted) return
+
+    if (session?.user) {
+      setUser(session.user)
+      loadProfile(session.user.id)
     }
-  }, [])
+
+    // 🔴 ESSENCIAL NO WEB
+    setLoading(false)
+  }
+
+  init()
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) {
+      setUser(session.user)
+      loadProfile(session.user.id)
+    } else {
+      setUser(null)
+      setProfile(null)
+    }
+  })
+
+  return () => {
+    mounted = false
+    subscription.unsubscribe()
+  }
+}, [])
 
   async function signIn(email: string, password: string) {
     await AuthService.signIn(email, password)
@@ -67,13 +78,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     await AuthService.signOut()
   }
 
+  console.log('AUTH CONTEXT → user:', user)
+  console.log('AUTH CONTEXT → profile:', profile)
+  console.log('AUTH CONTEXT → loading:', loading)
+
   return (
-    <AuthContext.Provider
-      value={{ user, profile, loading, signIn, signUp, signOut }}
-    >
-      {children}
-    </AuthContext.Provider>
-  )
+   <AuthContext.Provider
+    value={{ user, profile, loading, signIn, signUp, signOut }}
+   >
+    {children}
+   </AuthContext.Provider>
+ )
+
 }
 
 export function useAuth() {

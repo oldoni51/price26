@@ -6,7 +6,8 @@
     "production": {
       "android": {
         "buildType": "apk"
-      }
+      },
+      "node": "20.20.0"
     }
   }
 }
